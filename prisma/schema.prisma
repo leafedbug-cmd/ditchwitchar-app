@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String           @id @default(cuid())
+  clerkUserId   String           @unique @map("clerk_user_id")
+  messageCount  Int              @default(0) @map("message_count")
+  isPro         Boolean          @default(false) @map("is_pro")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+  discrepancies DiscrepancyLog[]
+
+  @@map("users")
+}
+
+model DiscrepancyLog {
+  id               String   @id @default(cuid())
+  userId           String?  @map("user_id")
+  partNumber       String   @map("part_number")
+  issueDescription String   @map("issue_description")
+  createdAt        DateTime @default(now()) @map("created_at")
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([partNumber])
+  @@map("discrepancy_logs")
+}
